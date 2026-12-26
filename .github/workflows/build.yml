@@ -35,9 +35,19 @@ jobs:
             'orientation = portrait' \
             'fullscreen = 1' \
             'android.accept_sdk_license = True' \
+            'android.api = 35' \
+            'android.skip_update = True' \
             '[buildozer]' \
             'log_level = 2' \
             'warn_on_root = 0' > app/buildozer.spec
+      - name: Install stable Android SDK
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK"
+          cp -r "$ANDROID_HOME/cmdline-tools/latest" "$SDK/tools"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "build-tools;35.0.0" "platforms;android-35" > /dev/null
+          test -x "$SDK/build-tools/35.0.0/aidl"
       - name: Build
         run: |
           cd app
